@@ -34,7 +34,7 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     ```
 * relay control
     * relays are configured in using `make menuconfig` and specifying number of relays(max 4) and GPIO port for for each of them
-    * relay status for all relays is right after any MQTT connection
+    * relay status for all relays is published right after MQTT connection
     * relay status message:
     ```
     {
@@ -43,7 +43,17 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
       retain: 1;
       msg: {
         state: 0|1; //0 is off, 1 is on
-        onTimeout: <timeout>; //max seconds for on state (optional defense for accidental change to on)  
+        onTimeout: <timeout>; //max seconds for on state (optional defense for accidental change to on, 0 means disabled)  
       }
     }
+    ```
+    * device subscribes to `<device_type>/<clientid>/cmd/relay/<id>` topic for relays control. Expected payload format is:
+    ```{
+        state: 0|1; //0 is off, 1 is on
+      }
+    ```
+    * device also subscribes to `<device_type>/<clientid>/cfg/relay/<id>` topic for relays control. Expected payload format is:
+    ```{
+        onTimeout: <timeout>; //max seconds for on state (optional defense for accidental change to on, 0 to disable)
+      }
     ```
