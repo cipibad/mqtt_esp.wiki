@@ -19,7 +19,7 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
         }
     }
     ```
-    * right after connection, the device publishes her state using a message similar to `lwt`, in a way that another mqtt client can subscribe to topic `<device_type>/<clientid>/evt/connection` to know the device state:
+    * right after connection, the device publishes his state using a message similar to `lwt`, in a way that another mqtt client can subscribe to topic `<device_type>/<clientid>/evt/connection` to know the device state:
     ```
     {
       topic: <device_type>/<clientid>/evt/connection;
