@@ -1,0 +1,49 @@
+The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
+
+* Connection set-up:
+    * ESP device MQTT client connects to MQTT broker using the following message:
+    ```
+    {
+      username: <xxxx>;
+      password: <xxxx>;
+      server: <xxxx>;
+      port: <xxxx>;
+      clientid: <username>;
+      keepalive: 30;
+      lwt: {
+        topic: <device_type>/<clientid>/evt/connection;
+        qos: 1;
+        retain: 1;
+        msg: {
+          state: disconnected;
+        }
+    }
+    ```
+    * right after connection, the device publishes her state using a message similar to `lwt`, in a way that another mqtt client can subscribe to topic `<device_type>/<clientid>/evt/connection` to know the device state:
+    ```
+    {
+      topic: <device_type>/<clientid>/evt/connection;
+      qos: 1;
+      retain: 1;
+      msg: {
+        state: connected;
+        v: <fw_version>; //set in app_mqtt.c
+        connect_reason: <connect reason>; //read by esp_reset_reason() at startup or 33 for MQTT disconnect  
+      }
+    }
+    ```
+* relay control
+    * relays are configured in using `make menuconfig` and specifying number of relays(max 4) and GPIO port for for each of them
+    * relay status for all relays is right after any MQTT connection
+    * relay status message:
+    ```
+    {
+      topic: <device_type>/<clientid>/evt/relay/<id>;
+      qos: 1;
+      retain: 1;
+      msg: {
+        state: 0|1; //0 is off, 1 is on
+        onTimeout: <timeout>; //max seconds for on state (optional defense for accidental change to on)  
+      }
+    }
+    ```
