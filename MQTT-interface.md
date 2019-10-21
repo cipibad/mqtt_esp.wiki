@@ -48,12 +48,33 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     }
     ```
     * device subscribes to `<device_type>/<clientid>/cmd/relay/<id>` topic for relays control. Expected payload format is:
-    ```{
-        state: 0|1; //0 is off, 1 is on
-      }
+    ```
+    {
+      state: 0|1; //0 is off, 1 is on
+    }
     ```
     * device also subscribes to `<device_type>/<clientid>/cfg/relay/<id>` topic for relays control. Expected payload format is:
-    ```{
-        onTimeout: <timeout>; //max seconds for on state (optional defense for accidental change to on, 0 to disable)
-      }
     ```
+    {
+      onTimeout: <timeout>; //max seconds for on state (optional defense for accidental change to on, 0 to disable)
+    }
+    ```
+* scheduler control
+    * there are maximum 8 scheduling slots
+    * in order to allow schedulers configuration, MQTT client from device subscribes to  `<device_type>/<clientid>/cfg/scheduler/<id>` topic and expects the following message format:
+    ```
+    {
+      ts: <timestamp>; //time when specified action should happen in UNIX time
+      aid: <actionID>; //currently allowed values: 1 for relay action
+      data: {
+        relayId: <n>; the ID of the relay to control;
+        relayState: <0|1>; at specified timestamp, the state of the relay <relayId> will change his state to <relayState>  
+     }
+      
+    }
+    ```
+* OTA
+    * OTA command TBC
+    * OTA status TBC
+* thermostat
+    * TBC
