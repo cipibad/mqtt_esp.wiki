@@ -4,7 +4,7 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
   * `<device_type>/<clientid>/<action>/<service>/[service_id]`
     * `<device_type>` specifies the group of devices and should be used to identify the supported services. For example, `sonoffb` is used for SOnOff Basic switch and supports one relay, ota, etc.
     * `<clientid>` is mqtt client id, a unique for the device
-    * `<action>` specified action and id one of [evt|est|cfg|cmd]
+    * `<action>` specified action and id one of `[evt|est|cfg|cmd]`
       * `<evt>` is sent when specific event occurs, it could happen due to a command (relay switch change) or other trigger (sensor temperature change, etc). Event data is not normally persistent.
       * `<est>` is sent right after mqtt connection and should be persistent message describing the device state and configuration. It consists of persistent data that is changed using cfg messages
       * `<cfg>` message updates specific configuration parameters (timeouts, schedules, etc)
