@@ -1,16 +1,16 @@
 The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
 
 * Generic topic format
-  * <device_type>/<clientid>/<action>/<service>/[service_id]
-    * <device_type> specifies the group of devices and should be used to identify the supported services. For example, `sonoffb` is used for SOnOff Basic switch and supports one relay, ota, etc.
-    * <clientid> is mqtt client id, a unique for the device
-    * <action> specified action and id one of [evt|est|cfg|cmd]
-      * <evt> is sent when specific event occurs, it could happen due to a command (relay switch change) or other trigger (sensor temperature change, etc). Event data is not normally persistent.
-      * <est> is sent right after mqtt connection and should be persistent message describing the device state and configuration. It consists of persistent data that is changed using cfg messages
-      * <cfg> message updates specific configuration parameters (timeouts, schedules, etc)
-      * <cmd> messages are sent to immediately trigger an action, feedback is received via <evt> messages
-    * <service> is a specific services supported and can be one of ota/scheduler/relay/thermostat/ops
-    * <service_id> is a specific service id for services supporting multiple instances (relay/scheduler)
+  * `<device_type>/<clientid>/<action>/<service>/[service_id]`
+    * `<device_type>` specifies the group of devices and should be used to identify the supported services. For example, `sonoffb` is used for SOnOff Basic switch and supports one relay, ota, etc.
+    * `<clientid>` is mqtt client id, a unique for the device
+    * `<action>` specified action and id one of [evt|est|cfg|cmd]
+      * `<evt>` is sent when specific event occurs, it could happen due to a command (relay switch change) or other trigger (sensor temperature change, etc). Event data is not normally persistent.
+      * `<est>` is sent right after mqtt connection and should be persistent message describing the device state and configuration. It consists of persistent data that is changed using cfg messages
+      * `<cfg>` message updates specific configuration parameters (timeouts, schedules, etc)
+      * `<cmd>` messages are sent to immediately trigger an action, feedback is received via evt messages
+    * `<service>` is a specific services supported and can be one of ota/scheduler/relay/thermostat/ops
+    * `<service_id>` is a specific service id for services supporting multiple instances (relay/scheduler)
 
 * Connection set-up:
     * ESP device MQTT client connects to MQTT broker using the following message:
