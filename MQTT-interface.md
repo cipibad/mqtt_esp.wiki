@@ -24,22 +24,28 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
       clientid: <username>;
       keepalive: 30;
       lwt: {
-        topic: <device_type>/<clientid>/evt/connection;
+        topic: <device_type>/<clientid>/evt/connection/state;
         qos: 1;
         retain: 1;
-        msg: {
-          state: disconnected;
-        }
+        msg: "offline";
     }
     ```
-    * right after connection, the device publishes his state using a message similar to `lwt`, in a way that another mqtt client can subscribe to topic `<device_type>/<clientid>/evt/connection` to know the device state:
+    * right after connection, the device publishes his state using a message similar to `lwt`, in a way that another mqtt client can subscribe to topic `<device_type>/<clientid>/evt/connection/state` to know the device state:
     ```
     {
-      topic: <device_type>/<clientid>/evt/connection;
+      topic: <device_type>/<clientid>/evt/connection/state;
+      qos: 1;
+      retain: 1;
+      msg: "online"
+    }
+    ```
+    * right after connection, the device publishes his details:
+    ```
+    {
+      topic: <device_type>/<clientid>/evt/connection/details;
       qos: 1;
       retain: 1;
       msg: {
-        state: connected;
         v: <fw_version>; //set in app_mqtt.c
         connect_reason: <connect reason>; //read by esp_reset_reason() at startup or 33 for MQTT disconnect  
       }
@@ -48,6 +54,7 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
 * relay control
     * relays are configured in using `make menuconfig` and specifying number of relays(max 4) and GPIO port for for each of them
     * relay status for all relays is published right after MQTT connection
+    * device subscribes to `<device_type>/<clientid>/cmd/state/relay/<id>` topic for relays control. Expected payload format is `"on"|"off"`;
     * relay status message:
     ```
     {
@@ -57,14 +64,19 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
       msg: "on"|"off";
     }
     ```
-    * device subscribes to `<device_type>/<clientid>/cmd/state/relay/<id>` topic for relays control. Expected payload format is `"on"|"off"`;
+    * device also subscribes to `<device_type>/<clientid>/cfg/onTimeout/relay/<id>` topic for relays control. Expected payload format is:
+    ```
+       <timeout>; //max seconds for on state (optional defense for accidental change to on, 0 to disable)
 
-    * device also subscribes to `<device_type>/<clientid>/cfg/relay/<id>` topic for relays control. Expected payload format is:
+    ```
+    * relay status message:
     ```
     {
-      onTimeout: <timeout>; //max seconds for on state (optional defense for accidental change to on, 0 to disable)
+      topic: <device_type>/<clientid>/evt/state/relay/<id>;
+      qos: 1;
+      retain: 1;
+      msg: "on"|"off";
     }
-    ```
 * scheduler control
     * there are maximum 8 scheduling slots
     * in order to allow schedulers configuration, MQTT client from device subscribes to  `<device_type>/<clientid>/cfg/scheduler/<id>` topic and expects the following message format:
@@ -83,4 +95,11 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     * OTA command TBC
     * OTA status TBC
 * thermostat
-    * TBC
+    * device subscribes to `<device_type>/<clientid>/cfg/mode/thermostat`, accepted values: `"heat"|"off"`;
+    * status published on `<device_type>/<clientid>/est/mode/thermostat`, accepted values: `"heat"|"off"`;
+    * device subscribes to `<device_type>/<clientid>/cfg/temp/thermostat`, accepted values: temperature value;
+    * status published on `<device_type>/<clientid>/est/mode/thermostat`, accepted values:  temperature value;
+
+    * current temperature published on `<device_type>/<clientid>/evt/ctemp/thermostat`, accepted values: temperature value;
+    * action status published on `<device_type>/<clientid>/evt/action/thermostat`, accepted values: `"idle
+heating"|"off"`;
