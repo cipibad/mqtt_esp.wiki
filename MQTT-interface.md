@@ -98,10 +98,25 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     * device subscribes to `<device_type>/<clientid>/cfg/mode/thermostat`, accepted values: `"heat"|"off"`;
     * status published on `<device_type>/<clientid>/est/mode/thermostat`, accepted values: `"heat"|"off"`;
     * device subscribes to `<device_type>/<clientid>/cfg/temp/thermostat`, accepted values: temperature value;
-    * status published on `<device_type>/<clientid>/est/mode/thermostat`, accepted values:  temperature value;
-
-
+    * status published on `<device_type>/<clientid>/est/temp/thermostat`, accepted values:  temperature value;
 
     * current temperature published on `<device_type>/<clientid>/evt/ctemp/thermostat`, accepted values: temperature value;
     * action status published on `<device_type>/<clientid>/evt/action/thermostat`, accepted values: `"idle
 heating"|"off"`;
+
+    * device subscribes to `<device_type>/<clientid>/cfg/tolerance/thermostat`, accepted values: temperature value;
+    * status published on `<device_type>/<clientid>/est/tolerance/thermostat`, accepted values:  temperature value;
+
+    * device subscribes to `<device_type>/<clientid>/cfg/water_temp/thermostat`, accepted values: temperature value;
+    * status published on `<device_type>/<clientid>/est/water_temp/thermostat`, accepted values:  temperature value;
+
+    * device subscribes to `<device_type>/<clientid>/cfg/water_tolerance/thermostat`, accepted values: temperature value;
+    * status published on `<device_type>/<clientid>/est/water_tolerance/thermostat`, accepted values:  temperature value;
+
+    * status published on `<device_type>/<clientid>/evt/cwater_temp/thermostat`, accepted values:  temperature value;
+
+    * device subscribes to `<device_type>/<clientid>/cfg/circuit_water_low_temp/thermostat`, accepted values: temperature value;
+    * status published on `<device_type>/<clientid>/est/circuit_water_low_temp/thermostat`, accepted values:  temperature value;
+
+    * status published on `<device_type>/<clientid>/evt/current_circuit_water_temp/thermostat`, accepted values:  temperature value;
+
