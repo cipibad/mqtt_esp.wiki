@@ -1,14 +1,15 @@
 The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
 
 * Generic topic format
-  * `<device_type>/<clientid>/<action>/<service>/[service_id]`
+  * `<device_type>/<clientid>/<action_type>/<action>/<service>/[service_id]`
     * `<device_type>` specifies the group of devices and should be used to identify the supported services. For example, `sonoffb` is used for SOnOff Basic switch and supports one relay, ota, etc.
     * `<clientid>` is mqtt client id, a unique for the device
-    * `<action>` specified action and id one of `[evt|est|cfg|cmd]`
-      * `<evt>` is sent when specific event occurs, it could happen due to a command (relay switch change) or other trigger (sensor temperature change, etc). Event data is not normally persistent.
-      * `<est>` is sent right after mqtt connection and should be persistent message describing the device state and configuration. It consists of persistent data that is changed using cfg messages
+    * `<action_type>` specified action type, one of `[evt|est|cfg|cmd]`
+      * `<evt>` is sent right after mqtt connection and when specific event occurs, it could happen due to a command (relay switch change) or other trigger (sensor temperature change, etc). Event data is not normally persistent.
+      * `<est>` is similar to evt, but handles persistent data, not expected to change often, normally by `<cfg>`
       * `<cfg>` message updates specific configuration parameters (timeouts, schedules, etc)
       * `<cmd>` messages are sent to immediately trigger an action, feedback is received via evt messages
+    * `<action>` is a specific action like state, onTimeout, etc. 
     * `<service>` is a specific services supported and can be one of ota/scheduler/relay/thermostat/ops
     * `<service_id>` is a specific service id for services supporting multiple instances (relay/scheduler)
 
@@ -50,21 +51,14 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     * relay status message:
     ```
     {
-      topic: <device_type>/<clientid>/evt/relay/<id>;
+      topic: <device_type>/<clientid>/evt/state/relay/<id>;
       qos: 1;
       retain: 1;
-      msg: {
-        state: 0|1; //0 is off, 1 is on
-        onTimeout: <timeout>; //max seconds for on state (optional defense for accidental change to on, 0 means disabled)  
-      }
+      msg: "on"|"off";
     }
     ```
-    * device subscribes to `<device_type>/<clientid>/cmd/relay/<id>` topic for relays control. Expected payload format is:
-    ```
-    {
-      state: 0|1; //0 is off, 1 is on
-    }
-    ```
+    * device subscribes to `<device_type>/<clientid>/cmd/state/relay/<id>` topic for relays control. Expected payload format is `"on"|"off"`;
+
     * device also subscribes to `<device_type>/<clientid>/cfg/relay/<id>` topic for relays control. Expected payload format is:
     ```
     {
