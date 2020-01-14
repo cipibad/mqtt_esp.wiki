@@ -100,6 +100,8 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     * device subscribes to `<device_type>/<clientid>/cfg/temp/thermostat`, accepted values: temperature value;
     * status published on `<device_type>/<clientid>/est/mode/thermostat`, accepted values:  temperature value;
 
+
+
     * current temperature published on `<device_type>/<clientid>/evt/ctemp/thermostat`, accepted values: temperature value;
     * action status published on `<device_type>/<clientid>/evt/action/thermostat`, accepted values: `"idle
 heating"|"off"`;
