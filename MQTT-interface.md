@@ -5,10 +5,8 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     * `<device_type>` specifies the group of devices and should be used to identify the supported services. For example, `sonoffb` is used for SOnOff Basic switch and supports one relay, ota, etc.
     * `<clientid>` is mqtt client id, a unique for the device
     * `<action_type>` specified action type, one of `[evt|est|cfg|cmd]`
-      * `<evt>` is sent right after mqtt connection and when specific event occurs, it could happen due to a command (relay switch change) or other trigger (sensor temperature change, etc). Event data is not normally persistent.
-      * `<est>` is similar to evt, but handles persistent data, not expected to change often, normally by `<cfg>`
-      * `<cfg>` message updates specific configuration parameters (timeouts, schedules, etc)
-      * `<cmd>` messages are sent to immediately trigger an action, feedback is received via evt messages
+      * `<evt>` is sent right after mqtt connection and when specific event occurs, it could happen due to a command (relay switch change) or other trigger (sensor temperature change, etc). 
+      * `<cmd>` messages are sent to immediately trigger an action or set a configuration, feedback is received via evt messages
     * `<action>` is a specific action like state, onTimeout, etc. 
     * `<service>` is a specific services supported and can be one of ota/scheduler/relay/thermostat/ops
     * `<service_id>` is a specific service id for services supporting multiple instances (relay/scheduler)
@@ -24,7 +22,7 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
       clientid: <username>;
       keepalive: 30;
       lwt: {
-        topic: <device_type>/<clientid>/evt/connection/state;
+        topic: <device_type>/<clientid>/evt/state/available;
         qos: 1;
         retain: 1;
         msg: "offline";
@@ -42,20 +40,17 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     * right after connection, the device publishes his details:
     ```
     {
-      topic: <device_type>/<clientid>/evt/connection/details;
+      topic: <device_type>/<clientid>/evt/version/firmware;
       qos: 1;
       retain: 1;
-      msg: {
-        v: <fw_version>; //set in app_mqtt.c
-        connect_reason: <connect reason>; //read by esp_reset_reason() at startup or 33 for MQTT disconnect  
-      }
+      msg:"<fw_version>";
     }
     ```
 * relay control
     * relays are configured in using `make menuconfig` and specifying number of relays(max 4) and GPIO port for for each of them
     * relay status for all relays is published right after MQTT connection
     * device subscribes to `<device_type>/<clientid>/cmd/state/relay/<id>` topic for relays control. Expected payload format is `"on"|"off"`;
-    * relay status message:
+    * relay status evt message:
     ```
     {
       topic: <device_type>/<clientid>/evt/state/relay/<id>;
@@ -64,25 +59,25 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
       msg: "on"|"off";
     }
     ```
-    * device also subscribes to `<device_type>/<clientid>/cfg/onTimeout/relay/<id>` topic for relays control. Expected payload format is:
+    * device also subscribes to `<device_type>/<clientid>/cmd/timeout/relay/<id>` topic for relays control. Expected payload format is:
     ```
        <timeout>; //max seconds for on state (optional defense for accidental change to on, 0 to disable)
 
     ```
-    * relay status message:
+    * relay timeout evt message:
     ```
     {
-      topic: <device_type>/<clientid>/evt/state/relay/<id>;
+      topic: <device_type>/<clientid>/evt/timeout/relay/<id>;
       qos: 1;
       retain: 1;
-      msg: "on"|"off";
+      msg: <seconds>;
     }
 * scheduler control
     * there are maximum 8 scheduling slots
     * in order to allow schedulers configuration, MQTT client from device subscribes to  `<device_type>/<clientid>/cfg/scheduler/<id>` topic and expects the following message format:
     ```
     {
-      ts: <timestamp>; //time when specified action should happen in UNIX time
+      ts: <timestamp>; //time when specified action should happen in UNIX time, GMT
       aid: <actionID>; //currently allowed values: 1 for relay action
       data: {
         relayId: <n>; the ID of the relay to control;
@@ -95,28 +90,28 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     * OTA command TBC
     * OTA status TBC
 * thermostat
-    * device subscribes to `<device_type>/<clientid>/cfg/mode/thermostat`, accepted values: `"heat"|"off"`;
-    * status published on `<device_type>/<clientid>/est/mode/thermostat`, accepted values: `"heat"|"off"`;
-    * device subscribes to `<device_type>/<clientid>/cfg/temp/thermostat`, accepted values: temperature value;
-    * status published on `<device_type>/<clientid>/est/temp/thermostat`, accepted values:  temperature value;
+    * device subscribes to `<device_type>/<clientid>/cmd/mode/thermostat`, accepted values: `"heat"|"off"`;
+    * status published on `<device_type>/<clientid>/evt/mode/thermostat`, accepted values: `"heat"|"off"`;
+    * device subscribes to `<device_type>/<clientid>/cmd/temp/thermostat`, accepted values: temperature value;
+    * status published on `<device_type>/<clientid>/evt/temp/thermostat`, accepted values:  temperature value;
 
     * current temperature published on `<device_type>/<clientid>/evt/ctemp/thermostat`, accepted values: temperature value;
     * action status published on `<device_type>/<clientid>/evt/action/thermostat`, accepted values: `"idle
 heating"|"off"`;
 
-    * device subscribes to `<device_type>/<clientid>/cfg/tolerance/thermostat`, accepted values: temperature value;
-    * status published on `<device_type>/<clientid>/est/tolerance/thermostat`, accepted values:  temperature value;
+    * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/tolerance/thermostat`, accepted values: temperature value;
+    * temperature tolerance status published on `<device_type>/<clientid>/est/tolerance/thermostat`, accepted values:  temperature value;
 
-    * device subscribes to `<device_type>/<clientid>/cfg/water_temp/thermostat`, accepted values: temperature value;
-    * status published on `<device_type>/<clientid>/est/water_temp/thermostat`, accepted values:  temperature value;
+    * water temperature device subscribes to `<device_type>/<clientid>/cfg/water_temp/thermostat`, accepted values: temperature value;
+    * water temperature status published on `<device_type>/<clientid>/est/water_temp/thermostat`, accepted values:  temperature value;
 
-    * device subscribes to `<device_type>/<clientid>/cfg/water_tolerance/thermostat`, accepted values: temperature value;
-    * status published on `<device_type>/<clientid>/est/water_tolerance/thermostat`, accepted values:  temperature value;
+    * water temperature tolerance device subscribes to `<device_type>/<clientid>/cfg/water_tolerance/thermostat`, accepted values: temperature value;
+    * water temperature tolerance status published on `<device_type>/<clientid>/est/water_tolerance/thermostat`, accepted values:  temperature value;
 
-    * status published on `<device_type>/<clientid>/evt/cwater_temp/thermostat`, accepted values:  temperature value;
+    * current water temperature status published on `<device_type>/<clientid>/evt/water_ctemp/thermostat`, accepted values:  temperature value;
 
-    * device subscribes to `<device_type>/<clientid>/cfg/circuit_water_low_temp/thermostat`, accepted values: temperature value;
-    * status published on `<device_type>/<clientid>/est/circuit_water_low_temp/thermostat`, accepted values:  temperature value;
+    * circuit low limit device subscribes to `<device_type>/<clientid>/cmd/cwater_temp/thermostat`, accepted values: temperature value;
+    * circuit low limit status published on `<device_type>/<clientid>/evt/cwater_low_temp/thermostat`, accepted values:  temperature value;
 
-    * status published on `<device_type>/<clientid>/evt/current_circuit_water_temp/thermostat`, accepted values:  temperature value;
+    * circuit low limit  status published on `<device_type>/<clientid>/evt/cwater_ctemp/thermostat`, accepted values:  temperature value;
 
