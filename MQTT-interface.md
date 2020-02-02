@@ -89,7 +89,8 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
 * OTA
     * OTA command TBC
     * OTA status TBC
-* thermostat
+* thermostat - becomes double thermostat + optimizer based on circuit temp
+  * This is the room thermostat 
     * device subscribes to `<device_type>/<clientid>/cmd/mode/thermostat`, accepted values: `"heat"|"off"`;
     * status published on `<device_type>/<clientid>/evt/mode/thermostat`, accepted values: `"heat"|"off"`;
     * device subscribes to `<device_type>/<clientid>/cmd/temp/thermostat`, accepted values: temperature value;
@@ -101,17 +102,28 @@ heating"|"off"`;
 
     * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/tolerance/thermostat`, accepted values: temperature value;
     * temperature tolerance status published on `<device_type>/<clientid>/est/tolerance/thermostat`, accepted values:  temperature value;
+    * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/min_cycle_duration/thermostat`, accepted values: temperature value;
+    * temperature tolerance status published on `<device_type>/<clientid>/est/min_cycle_duration/thermostat`, accepted values:  temperature value;
+    
 
-    * water temperature device subscribes to `<device_type>/<clientid>/cfg/water_temp/thermostat`, accepted values: temperature value;
-    * water temperature status published on `<device_type>/<clientid>/est/water_temp/thermostat`, accepted values:  temperature value;
+    * (optimizer) circuit low limit device subscribes to `<device_type>/<clientid>/cmd/cw_low_temp/thermostat`, accepted values: temperature value;
+    * (optimizer) circuit low limit status published on `<device_type>/<clientid>/evt/cw_low_temp/thermostat`, accepted values:  temperature value;
+    * (optimizer) circuit low limit  status published on `<device_type>/<clientid>/evt/cw_ctemp/thermostat`, accepted values:  temperature value;
 
-    * water temperature tolerance device subscribes to `<device_type>/<clientid>/cfg/water_tolerance/thermostat`, accepted values: temperature value;
-    * water temperature tolerance status published on `<device_type>/<clientid>/est/water_tolerance/thermostat`, accepted values:  temperature value;
 
-    * current water temperature status published on `<device_type>/<clientid>/evt/water_ctemp/thermostat`, accepted values:  temperature value;
+  * This is the water thermostat 
+    * device subscribes to `<device_type>/<clientid>/cmd/mode/wthermostat`, accepted values: `"heat"|"off"`;
+    * status published on `<device_type>/<clientid>/evt/mode/wthermostat`, accepted values: `"heat"|"off"`;
+    * device subscribes to `<device_type>/<clientid>/cmd/temp/wthermostat`, accepted values: temperature value;
+    * status published on `<device_type>/<clientid>/evt/temp/wthermostat`, accepted values:  temperature value;
 
-    * circuit low limit device subscribes to `<device_type>/<clientid>/cmd/cwater_temp/thermostat`, accepted values: temperature value;
-    * circuit low limit status published on `<device_type>/<clientid>/evt/cwater_low_temp/thermostat`, accepted values:  temperature value;
+    * current temperature published on `<device_type>/<clientid>/evt/ctemp/wthermostat`, accepted values: temperature value;
+    * action status published on `<device_type>/<clientid>/evt/action/wthermostat`, accepted values: `"idle
+heating"|"off"`;
 
-    * circuit low limit  status published on `<device_type>/<clientid>/evt/cwater_ctemp/thermostat`, accepted values:  temperature value;
+    * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/tolerance/wthermostat`, accepted values: temperature value;
+    * temperature tolerance status published on `<device_type>/<clientid>/est/tolerance/wthermostat`, accepted values:  temperature value;
+    * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/min_cycle_duration/wthermostat`, accepted values: temperature value;
+    * temperature tolerance status published on `<device_type>/<clientid>/est/min_cycle_duration/wthermostat`, accepted values:  temperature value;
+
 
