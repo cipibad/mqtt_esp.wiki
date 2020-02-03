@@ -102,14 +102,14 @@ heating"|"off"`;
 
     * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/tolerance/thermostat`, accepted values: temperature value;
     * temperature tolerance status published on `<device_type>/<clientid>/est/tolerance/thermostat`, accepted values:  temperature value;
-    * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/min_cycle_duration/thermostat`, accepted values: temperature value;
-    * temperature tolerance status published on `<device_type>/<clientid>/est/min_cycle_duration/thermostat`, accepted values:  temperature value;
-    
 
-    * (optimizer) circuit low limit device subscribes to `<device_type>/<clientid>/cmd/cw_low_temp/thermostat`, accepted values: temperature value;
-    * (optimizer) circuit low limit status published on `<device_type>/<clientid>/evt/cw_low_temp/thermostat`, accepted values:  temperature value;
-    * (optimizer) circuit low limit  status published on `<device_type>/<clientid>/evt/cw_ctemp/thermostat`, accepted values:  temperature value;
+  * This is the thermostat optimization
+    * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/min_cycle_duration/othermostat`, accepted values: temperature value;
+    * temperature tolerance status published on `<device_type>/<clientid>/est/min_cycle_duration/othermostat`, accepted values:  temperature value;
 
+    * (optimizer) circuit low limit device subscribes to `<device_type>/<clientid>/cmd/cw_low_temp/othermostat`, accepted values: temperature value;
+    * (optimizer) circuit low limit status published on `<device_type>/<clientid>/evt/cw_low_temp/othermostat`, accepted values:  temperature value;
+    * (optimizer) circuit low limit  status published on `<device_type>/<clientid>/evt/cw_ctemp/othermostat`, accepted values:  temperature value;
 
   * This is the water thermostat 
     * device subscribes to `<device_type>/<clientid>/cmd/mode/wthermostat`, accepted values: `"heat"|"off"`;
@@ -123,7 +123,3 @@ heating"|"off"`;
 
     * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/tolerance/wthermostat`, accepted values: temperature value;
     * temperature tolerance status published on `<device_type>/<clientid>/est/tolerance/wthermostat`, accepted values:  temperature value;
-    * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/min_cycle_duration/wthermostat`, accepted values: temperature value;
-    * temperature tolerance status published on `<device_type>/<clientid>/est/min_cycle_duration/wthermostat`, accepted values:  temperature value;
-
-
