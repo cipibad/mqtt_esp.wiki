@@ -103,11 +103,11 @@ heating"|"off"`;
     * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/tolerance/thermostat`, accepted values: temperature value;
     * temperature tolerance status published on `<device_type>/<clientid>/est/tolerance/thermostat`, accepted values:  temperature value;
 
-  * This is the cycle duration thermostat optimization
-    * temperature cmd device subscribes to `<device_type>/<clientid>/cfg/mode/cdothermostat`, accepted values: `"on"|"off"`;
-    * temperature status published on `<device_type>/<clientid>/est/mode/cdothermostat`, accepted values: `"on"|"off"`;
-    * temperature cmd device subscribes to `<device_type>/<clientid>/cfg/min_duration/cdothermostat`, accepted values: temperature value;
-    * temperature status published on `<device_type>/<clientid>/est/min_cduration/cdothermostat`, accepted values:  temperature value;
+  * This is the cycle duration thermostat optimization (future)
+    * temperature cmd device subscribes to `<device_type>/<clientid>/cfg/mode/cdothermostat`, accepted values: `"on"|"off"`; (future)
+    * temperature status published on `<device_type>/<clientid>/est/mode/cdothermostat`, accepted values: `"on"|"off"`; (future)
+    * temperature cmd device subscribes to `<device_type>/<clientid>/cfg/min_duration/cdothermostat`, accepted values: temperature value; (future)
+    * temperature status published on `<device_type>/<clientid>/est/min_cduration/cdothermostat`, accepted values:  temperature value; (future)
 
   * This is the circuit temperature  thermostat optimization
     * temperature cmd device subscribes to `<device_type>/<clientid>/cfg/mode/ctothermostat`, accepted values: `"on"|"off"`;
