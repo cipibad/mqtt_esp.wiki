@@ -22,7 +22,7 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
       clientid: <username>;
       keepalive: 30;
       lwt: {
-        topic: <device_type>/<clientid>/evt/state/available;
+        topic: <device_type>/<clientid>/evt/status/available;
         qos: 1;
         retain: 1;
         msg: "offline";
@@ -31,7 +31,7 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     * right after connection, the device publishes his state using a message similar to `lwt`, in a way that another mqtt client can subscribe to topic `<device_type>/<clientid>/evt/connection/state` to know the device state:
     ```
     {
-      topic: <device_type>/<clientid>/evt/connection/state;
+      topic: <device_type>/<clientid>/evt/status/available;
       qos: 1;
       retain: 1;
       msg: "online"
@@ -40,26 +40,26 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     * right after connection, the device publishes his details:
     ```
     {
-      topic: <device_type>/<clientid>/evt/version/firmware;
+      topic: <device_type>/<clientid>/evt/config/available;
       qos: 1;
       retain: 1;
-      msg:"<fw_version>";
+      msg:{"fw_version": "v123", "connect_reason": 33};
     }
     ```
 * relay control
     * relays are configured in using `make menuconfig` and specifying number of relays(max 4) and GPIO port for for each of them
     * relay status for all relays is published right after MQTT connection
-    * device subscribes to `<device_type>/<clientid>/cmd/state/relay/<id>` topic for relays control. Expected payload format is `"on"|"off"`;
+    * device subscribes to `<device_type>/<clientid>/cmd/status/relay/<id>` topic for relays control. Expected payload format is `"on"|"off"`;
     * relay status evt message:
     ```
     {
-      topic: <device_type>/<clientid>/evt/state/relay/<id>;
+      topic: <device_type>/<clientid>/evt/status/relay/<id>;
       qos: 1;
       retain: 1;
       msg: "on"|"off";
     }
     ```
-    * device also subscribes to `<device_type>/<clientid>/cmd/timeout/relay/<id>` topic for relays control. Expected payload format is:
+    * device also subscribes to `<device_type>/<clientid>/cmd/sleep/relay/<id>` topic for relays control. Expected payload format is:
     ```
        <timeout>; //max seconds for on state (optional defense for accidental change to on, 0 to disable)
 
@@ -67,64 +67,42 @@ The firmware supports connecting to a hardcoded mqtt broker using MQTT over SSL.
     * relay timeout evt message:
     ```
     {
-      topic: <device_type>/<clientid>/evt/timeout/relay/<id>;
+      topic: <device_type>/<clientid>/evt/sleep/relay/<id>;
       qos: 1;
       retain: 1;
       msg: <seconds>;
     }
-* scheduler control
-    * there are maximum 8 scheduling slots
-    * in order to allow schedulers configuration, MQTT client from device subscribes to  `<device_type>/<clientid>/cfg/scheduler/<id>` topic and expects the following message format:
-    ```
-    {
-      ts: <timestamp>; //time when specified action should happen in UNIX time, GMT
-      aid: <actionID>; //currently allowed values: 1 for relay action
-      data: {
-        relayId: <n>; the ID of the relay to control;
-        relayState: <0|1>; at specified timestamp, the state of the relay <relayId> will change his state to <relayState>  
-     }
-      
-    }
-    ```
-* OTA
-    * OTA command TBC
-    * OTA status TBC
-* thermostat - becomes double thermostat + optimizer based on circuit temp
-  * This is the room thermostat 
-    * device subscribes to `<device_type>/<clientid>/cmd/mode/thermostat`, accepted values: `"heat"|"off"`;
-    * status published on `<device_type>/<clientid>/evt/mode/thermostat`, accepted values: `"heat"|"off"`;
+
+* thermostat
+  * There are max 4 thermostats available, configured via `make menuconfig` 
+  * Mode control and state
+    * device subscribes to `<device_type>/<clientid>/cmd/mode/thermostat/n`, accepted values: `"heat"|"off"`;
+    * status published on `<device_type>/<clientid>/evt/mode/thermostat/n`, accepted values: `"heat"|"off"`;
+    * action status published on `<device_type>/<clientid>/evt/action/thermostat/n`, accepted values: `"idle
+heating"|"off"`;
+ 
+ *  Temperature control
     * device subscribes to `<device_type>/<clientid>/cmd/temp/thermostat`, accepted values: temperature value;
     * status published on `<device_type>/<clientid>/evt/temp/thermostat`, accepted values:  temperature value;
-
-    * current temperature published on `<device_type>/<clientid>/evt/ctemp/thermostat`, accepted values: temperature value;
-    * action status published on `<device_type>/<clientid>/evt/action/thermostat`, accepted values: `"idle
-heating"|"off"`;
 
     * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/tolerance/thermostat`, accepted values: temperature value;
     * temperature tolerance status published on `<device_type>/<clientid>/est/tolerance/thermostat`, accepted values:  temperature value;
 
-  * This is the cycle duration thermostat optimization (future)
-    * temperature cmd device subscribes to `<device_type>/<clientid>/cfg/mode/cdothermostat`, accepted values: `"on"|"off"`; (future)
-    * temperature status published on `<device_type>/<clientid>/est/mode/cdothermostat`, accepted values: `"on"|"off"`; (future)
-    * temperature cmd device subscribes to `<device_type>/<clientid>/cfg/min_duration/cdothermostat`, accepted values: temperature value; (future)
-    * temperature status published on `<device_type>/<clientid>/est/min_cduration/cdothermostat`, accepted values:  temperature value; (future)
+    * current temperature published on `<device_type>/<clientid>/evt/ctemp/thermostat`, accepted values: temperature value;
 
-  * This is the circuit temperature  thermostat optimization
-    * temperature cmd device subscribes to `<device_type>/<clientid>/cfg/mode/ctothermostat`, accepted values: `"on"|"off"`;
-    * temperature status published on `<device_type>/<clientid>/est/mode/ctothermostat`, accepted values: `"on"|"off"`;
-    * (optimizer) circuit low limit device subscribes to `<device_type>/<clientid>/cmd/low_temp/ctothermostat`, accepted values: temperature value;
-    * (optimizer) circuit low limit status published on `<device_type>/<clientid>/evt/low_temp/ctothermostat`, accepted values:  temperature value;
-    * (optimizer) circuit temperature published on `<device_type>/<clientid>/evt/clow_temp/ctothermostat`, accepted values:  temperature value;
+* OTA (old topic format)
+    * OTA command TBC
+    * OTA status TBC
 
-  * This is the water thermostat 
-    * device subscribes to `<device_type>/<clientid>/cmd/mode/wthermostat`, accepted values: `"heat"|"off"`;
-    * status published on `<device_type>/<clientid>/evt/mode/wthermostat`, accepted values: `"heat"|"off"`;
-    * device subscribes to `<device_type>/<clientid>/cmd/temp/wthermostat`, accepted values: temperature value;
-    * status published on `<device_type>/<clientid>/evt/temp/wthermostat`, accepted values:  temperature value;
-
-    * current temperature published on `<device_type>/<clientid>/evt/ctemp/wthermostat`, accepted values: temperature value;
-    * action status published on `<device_type>/<clientid>/evt/action/wthermostat`, accepted values: `"idle
-heating"|"off"`;
-
-    * temperature tolerance cmd device subscribes to `<device_type>/<clientid>/cfg/tolerance/wthermostat`, accepted values: temperature value;
-    * temperature tolerance status published on `<device_type>/<clientid>/est/tolerance/wthermostat`, accepted values:  temperature value;
+* scheduler control
+    * there are maximum 8 scheduling slots
+    * <device_type>/<clientid>/cmd/topic/scheduler/<id> (with pair evt)
+      * payload: mqtt topic without `<device_type>/<clientid>/cmd` part, max len 32
+    * <device_type>/<clientid>/cmd/payload/scheduler/<id>
+      * payload: mqtt mayload, max len 32
+    * <device_type>/<clientid>/cmd/starttime/scheduler/<id>
+      * unix time
+    * <device_type>/<clientid>/cmd/repeat/scheduler/<id>
+      * string, some repead codes to be implemented later (daily/workingday/weekly/etc)
+    * <device_type>/<clientid>/cmd/status/scheduler/<id>
+      * ON|OFF (OFF timer is never checked, on timer becomes off after timestamp passes and repeat is empty
