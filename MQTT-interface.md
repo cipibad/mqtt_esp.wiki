@@ -106,3 +106,8 @@ heating"|"off"`;
       * string, some repead codes to be implemented later (daily/workingday/weekly/etc)
     * <device_type>/<clientid>/cmd/status/scheduler/<id>
       * ON|OFF (OFF timer is never checked, on timer becomes off after timestamp passes and repeat is empty
+
+    * to simplify configuration, id will be hardcoded to fully define action(bits of max relays configuration for now)
+    * bit 0 -> 0 = off, 1 = on (payload)
+    * bit 2,1 -> relay id 0..4
+
