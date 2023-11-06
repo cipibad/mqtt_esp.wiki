@@ -95,19 +95,18 @@ heating"|"off"`;
     * OTA status TBC
 
 * scheduler control
-    * there are maximum 8 scheduling slots
-    * <device_type>/<clientid>/cmd/topic/scheduler/<id> (with pair evt)
-      * payload: mqtt topic without `<device_type>/<clientid>/cmd` part, max len 32
-    * <device_type>/<clientid>/cmd/payload/scheduler/<id>
-      * payload: mqtt mayload, max len 32
-    * <device_type>/<clientid>/cmd/starttime/scheduler/<id>
-      * unix time
-    * <device_type>/<clientid>/cmd/repeat/scheduler/<id>
-      * string, some repead codes to be implemented later (daily/workingday/weekly/etc)
+    * there are maximum 2 scheduling slots (as start)
+    * <device_type>/<clientid>/cmd/action/scheduler/<id> (with pair evt topic)
+      * payload: action string from a hardcoded list (relay_on/relay_off/ow_on/ow_off)
+    * <device_type>/<clientid>/cmd/time/scheduler/<id>
+      * payload: 
+        * dow (day of week, 1-Mo, ..., 7-Su, 0 disabled, 1 char
+        * UTC time: hh mm
+        * examples: 
+          * 3 17 30 (Mo and Tu at 17:30)
+          * 0 17 30 (once, next time at 17:30)
     * <device_type>/<clientid>/cmd/status/scheduler/<id>
-      * ON|OFF (OFF timer is never checked, on timer becomes off after timestamp passes and repeat is empty
+      * string: ON|OFF (OFF timer is never checked, ON timer becomes off after first time passes and repeat is empty, otherwise it stays on)
 
-    * to simplify configuration, id will be hardcoded to fully define action(bits of max relays configuration for now)
-    * bit 0 -> 0 = off, 1 = on (payload)
-    * bit 2,1 -> relay id 0..4
+
 
