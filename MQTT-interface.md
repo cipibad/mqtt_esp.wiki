@@ -95,11 +95,14 @@ heating"|"off"`;
 
 * scheduler control
     * there are maximum 2 scheduling slots (as start)
-    * <device_type>/<clientid>/cmd/action/scheduler/<id> (with pair evt topic)
-      * payload: action string from a hardcoded list (relay_on/relay_off/ow_on/ow_off)
-    * <device_type>/<clientid>/cmd/time/scheduler/<id>
+    * `<device_type>/<clientid>/cmd/action/scheduler/<id>` (with pair evt topic)
+      * payload: action string from a hardcoded list:
+        * relay_on/relay_off
+        * ow_on/ow_off (open-window)
+        * tbc
+    * `<device_type>/<clientid>/cmd/time/scheduler/<id>`
       * payload: 
-        * dow (day of week, 1-Mo, ..., 7-Su, 0 disabled, 1 char
+        * dow (day of week, 1-Mo, ..., 7-Su, 0 repetition disabled) 1 char
         * UTC time: hh mm
         * examples: 
           * 3 17 30 (Mo and Tu at 17:30)
