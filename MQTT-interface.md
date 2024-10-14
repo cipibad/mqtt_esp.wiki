@@ -107,7 +107,7 @@ heating"|"off"`;
         * examples: 
           * 3 17 30 (Mo and Tu at 17:30)
           * 0 17 30 (once, next time at 17:30)
-    * <device_type>/<clientid>/cmd/status/scheduler/<id>
+    * `<device_type>/<clientid>/cmd/status/scheduler/<id>`
       * string: ON|OFF (OFF timer is never checked, ON timer becomes off after first time passes and repeat is empty, otherwise it stays on)
 
 
